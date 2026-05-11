@@ -1,0 +1,123 @@
+# =========================================================
+# DOCKER + FLASK COMPLETE SETUP (COPY EVERYTHING)
+# =========================================================
+
+# ---------- INSTALL DOCKER ----------
+
+sudo apt update
+
+sudo apt install docker.io -y
+
+sudo systemctl start docker
+
+sudo systemctl enable docker
+
+docker --version
+
+
+# ---------- FIX DOCKER PERMISSION ----------
+
+sudo usermod -aG docker $USER
+
+newgrp docker
+
+docker run hello-world
+
+
+# ---------- CREATE PROJECT ----------
+
+mkdir my-python-app
+
+cd my-python-app
+
+
+# ---------- CREATE app.py ----------
+
+cat > app.py <<EOF
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello from Docker Flask App!"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+EOF
+
+
+# ---------- CREATE requirements.txt ----------
+
+cat > requirements.txt <<EOF
+flask
+EOF
+
+
+# ---------- CREATE Dockerfile ----------
+
+cat > Dockerfile <<EOF
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+EOF
+
+
+# ---------- CHECK FILES ----------
+
+ls
+
+
+# ---------- BUILD DOCKER IMAGE ----------
+
+docker build -t image-pqr .
+
+
+# ---------- RUN CONTAINER ----------
+
+docker run -p 5000:5000 image-pqr
+
+
+# =========================================================
+# OPEN IN BROWSER
+# =========================================================
+
+# http://localhost:5000
+# OR
+# http://127.0.0.1:5000
+
+
+# =========================================================
+# USEFUL COMMANDS
+# =========================================================
+
+# Show running containers
+docker ps
+
+# Show docker images
+docker images
+
+# Stop container
+docker stop <container_id>
+
+# Remove container
+docker rm <container_id>
+
+# Remove image
+docker rmi image-pqr
+
+# Rebuild image after changes
+docker build -t image-pqr .
+
+# Run container again
+docker run -p 5000:5000 image-pqr
